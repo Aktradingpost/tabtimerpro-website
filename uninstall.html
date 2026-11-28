@@ -575,5 +575,20 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   </script>
+  <script>
+    // Visitors coming from the Microsoft Edge version (?browser=edge) see Edge store links and wording
+    (function () {
+      if (!/[?&]browser=edge\b/.test(location.search)) return;
+      var EDGE = 'https://microsoftedge.microsoft.com/addons/detail/ofcdniokalmhbfhgohipoalilliimjgm';
+      document.querySelectorAll('a[href*="chromewebstore.google.com"], a[href*="chrome.google.com/webstore"]').forEach(function (a) { a.href = EDGE; });
+      var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+      while ((n = walker.nextNode())) {
+        n.nodeValue = n.nodeValue
+          .replace(/Chrome Web Store listing/g, 'Microsoft Edge Add-ons listing')
+          .replace(/Chrome Web Store/g, 'Microsoft Edge Add-ons store')
+          .replace(/stored in Chrome/g, 'stored in Edge');
+      }
+    })();
+  </script>
 </body>
 </html>
