@@ -576,17 +576,22 @@
     }
   </script>
   <script>
-    // Visitors coming from the Microsoft Edge version (?browser=edge) see Edge store links and wording
+    // Visitors coming from the Edge or Firefox version (?browser=edge / ?browser=firefox) see that store's links and wording
     (function () {
-      if (!/[?&]browser=edge\b/.test(location.search)) return;
-      var EDGE = 'https://microsoftedge.microsoft.com/addons/detail/ofcdniokalmhbfhgohipoalilliimjgm';
-      document.querySelectorAll('a[href*="chromewebstore.google.com"], a[href*="chrome.google.com/webstore"]').forEach(function (a) { a.href = EDGE; });
+      var m = location.search.match(/[?&]browser=(edge|firefox)\b/);
+      if (!m) return;
+      var isEdge = m[1] === 'edge';
+      var STORE = isEdge ? 'https://microsoftedge.microsoft.com/addons/detail/ofcdniokalmhbfhgohipoalilliimjgm'
+                         : 'https://addons.mozilla.org/firefox/addon/tabtimer-pro/';
+      var STORE_NAME = isEdge ? 'Microsoft Edge Add-ons' : 'Firefox Add-ons';
+      var BROWSER = isEdge ? 'Edge' : 'Firefox';
+      document.querySelectorAll('a[href*="chromewebstore.google.com"], a[href*="chrome.google.com/webstore"]').forEach(function (a) { a.href = STORE; });
       var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
       while ((n = walker.nextNode())) {
         n.nodeValue = n.nodeValue
-          .replace(/Chrome Web Store listing/g, 'Microsoft Edge Add-ons listing')
-          .replace(/Chrome Web Store/g, 'Microsoft Edge Add-ons store')
-          .replace(/stored in Chrome/g, 'stored in Edge');
+          .replace(/Chrome Web Store listing/g, STORE_NAME + ' listing')
+          .replace(/Chrome Web Store/g, STORE_NAME + ' store')
+          .replace(/stored in Chrome/g, 'stored in ' + BROWSER);
       }
     })();
   </script>
